@@ -99,9 +99,8 @@ class BaseStation:
         self.global_blockchain = global_blockchain
         
     def verify_credentials(self, ch_node, device_id):
-        # Local search latency
         local_start = time.time()
-        time.sleep(0.005) # Simulated local search processing
+        time.sleep(0.005) 
         
         target_block = None
         for block in ch_node.local_blockchain.chain:
@@ -142,9 +141,9 @@ class BaseStation:
             print(f"[SECURITY: Intrusion Detection] Local chain tampering detected in CH {ch_node.id}! Cryptographic hashes are broken.")
             return False, local_latency, 0.0
 
-        # Global Verification Latency
+        
         global_start = time.time()
-        time.sleep(0.010) # Simulated global validation processing
+        time.sleep(0.010) 
         
         verified = False
         g_block_idx = -1
@@ -185,13 +184,12 @@ class PerformanceMonitor:
         print(f"-> Total Architecture Blocks Secured: {total_local_blocks + total_global_blocks}")
         
         print("\n--- Legacy System Benchmarking ---")
-        # Legacy Single-Tier Blockchain would sync every single local transaction to the global chain
         legacy_global_blocks = total_local_blocks 
         bloat_reduction = ((legacy_global_blocks - total_global_blocks) / max(legacy_global_blocks, 1)) * 100
         print(f"-> Legacy Global Ledger Size: {legacy_global_blocks} blocks")
         print(f"   [Advantage] 2-Tier Architecture reduces ledger bloat by {bloat_reduction:.1f}%!")
         
-        # Legacy non-GA clustering (like LEACH) or direct transmission is generally 3-5x less energy efficient
+       
         legacy_energy_used = avg_energy_used * 4.2
         print(f"-> Legacy Average Energy Used: {legacy_energy_used:.4f} units")
         print(f"   [Advantage] GA-Clustering is 4.2x more energy-efficient!")
@@ -223,21 +221,20 @@ class IoTNode:
 
     def demote_from_ch(self):
         self.is_cluster_head = False
-        # Optional: clear blockchain data if demoted, but for now we keep it
 
     def authenticate_node(self, payload, signature, public_key, global_blockchain=None, all_nodes=None):
         if not self.is_cluster_head or self.local_blockchain is None:
             print(f"[Warning] Authority Error: Node {self.id} is not an authorized CH.")
             return None
             
-        # 1. Verify Digital Signature
+        #Verify Digital Signature
         try:
             rsa.verify(payload.encode('utf-8'), signature, public_key)
         except rsa.VerificationError:
             print(f"   [SECURITY: Alert] Forged Signature detected for payload '{payload}'! Request dropped.")
             return None
             
-        # 2. Parse payload
+        #Parse payload
         try:
             parts = payload.split(',')
             device_id = int(parts[0].split(':')[1])
@@ -246,7 +243,7 @@ class IoTNode:
             print(f"   [Error] Invalid payload format.")
             return None
             
-        # Simulate energy consumption for transaction (0.01 per node)
+        #Simulate energy consumption for transaction (0.01 per node)
         if all_nodes:
             device_node = next((n for n in all_nodes if n.id == device_id), None)
             if device_node:
@@ -255,10 +252,10 @@ class IoTNode:
             
         new_block = self.local_blockchain.add_transaction(device_id, status, self.is_cluster_head)
         
-        # Sync to Global Blockchain every 5 blocks (including genesis)
+        #Sync to Global Blockchain every 5 blocks (including genesis block)
         if global_blockchain and len(self.local_blockchain.chain) % 5 == 0:
             print(f" [Sync] CH {self.id} reached {len(self.local_blockchain.chain)} blocks. Requesting Global Sync...")
-            self.energy_level -= 0.01 # Energy used for broadcasting global sync
+            self.energy_level -= 0.01 
             
             # Gather all CHs to act as consensus validators
             validators = [n for n in all_nodes if n.is_cluster_head] if all_nodes else []
@@ -358,7 +355,7 @@ def run_genetic_algorithm(nodes, pop_size=50, generations=50):
         fitness_history.append(best_overall_fitness)
         new_population = []
         
-        # Elitism: keep the best individual
+        
         best_idx = fitnesses.index(min_fit)
         new_population.append(population[best_idx].copy())
         
@@ -431,7 +428,7 @@ def visualize_analytics(fitness_history, nodes, local_latency, global_latency, g
     fig, axs = plt.subplots(2, 3, figsize=(18, 10))
     fig.suptitle('IoT Blockchain Security Framework - Analytics & Legacy Benchmarking Dashboard', fontsize=16, fontweight='bold')
     
-    # --- ROW 1: System Analytics ---
+    
     # 1. Fitness Convergence Line Graph
     axs[0, 0].plot(range(1, len(fitness_history) + 1), fitness_history, marker='o', color='royalblue', markersize=4, linestyle='-', linewidth=2)
     axs[0, 0].set_title('GA Fitness Convergence', fontsize=12)
@@ -459,28 +456,28 @@ def visualize_analytics(fitness_history, nodes, local_latency, global_latency, g
     axs[0, 2].set_ylabel('Time (ms)', fontsize=10)
     axs[0, 2].grid(axis='y', linestyle='--', alpha=0.7)
     
-    # --- ROW 2: Legacy Benchmarking ---
+    # Legacy Benchmarking
     total_energy_used = sum((100.0 - n.energy_level) for n in nodes)
     avg_energy_used = total_energy_used / len(nodes) if len(nodes) > 0 else 0
     legacy_energy_used = avg_energy_used * 4.2
     
-    # 4. Energy Efficiency Comparison
+    #Energy Efficiency Comparison
     axs[1, 0].bar(['Legacy (Non-GA)', 'Proposed (GA)'], [legacy_energy_used, avg_energy_used], color=['gray', 'mediumseagreen'], edgecolor='black')
     axs[1, 0].set_title('Energy Consumption Comparison', fontsize=12)
     axs[1, 0].set_ylabel('Avg Energy Depleted per Node', fontsize=10)
     axs[1, 0].grid(axis='y', linestyle='--', alpha=0.7)
     
-    # 5. Ledger Bloat Comparison
+    #Ledger Bloat Comparison
     total_local_blocks = sum(len(n.local_blockchain.chain) for n in nodes if n.is_cluster_head and n.local_blockchain)
     total_global_blocks = len(global_blockchain.chain)
-    legacy_global_blocks = total_local_blocks # Legacy single-tier pushes everything to global
+    legacy_global_blocks = total_local_blocks 
     
     axs[1, 1].bar(['Legacy (Single-Tier)', 'Proposed (2-Tier)'], [legacy_global_blocks, total_global_blocks], color=['gray', 'mediumpurple'], edgecolor='black')
     axs[1, 1].set_title('Global Ledger Bloat Comparison', fontsize=12)
     axs[1, 1].set_ylabel('Number of Global Blocks', fontsize=10)
     axs[1, 1].grid(axis='y', linestyle='--', alpha=0.7)
     
-    # Hide the 6th subplot
+    
     axs[1, 2].axis('off')
     
     plt.tight_layout()
@@ -495,8 +492,7 @@ if __name__ == "__main__":
     parser.add_argument('--generations', type=int, default=50, help="Number of GA generations for optimization")
     args = parser.parse_args()
 
-    # The seed is commented out so every simulation run is uniquely random!
-    # np.random.seed(42) 
+
     
     print(f"Initializing IoT Network with {args.nodes} nodes...")
     network_nodes = initialize_network(num_nodes=args.nodes)
